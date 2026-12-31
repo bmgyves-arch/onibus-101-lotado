@@ -52,16 +52,20 @@ async function ensureSchema(db) {
       score INTEGER NOT NULL CHECK (score > 0 AND score <= ${MAX_SCORE}),
       date TEXT NOT NULL,
       created_at INTEGER NOT NULL,
-      ip_hash TEXT NOT NULL
+      ip_hash TEXT NOT NULL,
+      dev INTEGER NOT NULL DEFAULT 0
     )`),
     db.prepare("CREATE INDEX IF NOT EXISTS scores_rank_idx ON scores (score DESC, date ASC)"),
     db.prepare("CREATE INDEX IF NOT EXISTS scores_rate_idx ON scores (ip_hash, created_at DESC)")
   ]);
+  try {
+    await db.prepare("ALTER TABLE scores ADD COLUMN dev INTEGER NOT NULL DEFAULT 0").run();
+  } catch { /* coluna ja existe */ }
 }
 
 async function readScores(db) {
   const { results } = await db.prepare(
-    "SELECT id, name, score, date FROM scores ORDER BY score DESC, date ASC LIMIT ?"
+    "SELECT id, name, score, date, dev FROM scores ORDER BY score DESC, date ASC LIMIT ?"
   ).bind(TOP_N).all();
   return results || [];
 }
@@ -72,13 +76,14 @@ function validateEntry(raw, now) {
   if (!/^[A-Za-z0-9_-]{6,48}$/.test(id)) return null;
   const name = cleanName(raw.name);
   if (name.length < 2 || nameIsBlocked(name)) return null;
+  const dev = (raw.dev === true || raw.dev === 1 || /\u00A9/.test(String(raw.name || ""))) ? 1 : 0;
   const score = Math.floor(Number(raw.score));
   if (!Number.isFinite(score) || score <= 0 || score > MAX_SCORE) return null;
   const parsedDate = new Date(raw.date);
   const date = Number.isNaN(parsedDate.getTime()) || parsedDate.getTime() > now + 86400000
     ? new Date(now).toISOString()
     : parsedDate.toISOString();
-  return { id, name, score, date };
+  return { id, name, score, date, dev };
 }
 
 export async function onRequestGet({ env }) {
@@ -124,8 +129,8 @@ export async function onRequestPost({ request, env }) {
     }
 
     await env.DB.batch(entries.map((entry) => env.DB.prepare(
-      "INSERT OR IGNORE INTO scores (id, name, score, date, created_at, ip_hash) VALUES (?, ?, ?, ?, ?, ?)"
-    ).bind(entry.id, entry.name, entry.score, entry.date, now, ipHash)));
+      "INSERT OR IGNORE INTO scores (id, name, score, date, created_at, ip_hash, dev) VALUES (?, ?, ?, ?, ?, ?, ?)"
+    ).bind(entry.id, entry.name, entry.score, entry.date, now, ipHash, entry.dev)));
 
     return json({ scores: await readScores(env.DB) });
   } catch {

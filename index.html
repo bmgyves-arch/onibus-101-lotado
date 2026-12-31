@@ -26,6 +26,15 @@
   }
   @media (min-width: 700px) { #stage { height: min(100dvh, 960px); margin: auto 0; border-radius: 18px; } }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #glCanvas { width: 100% !important; height: 100% !important; }
+  /* foto do último frame: mascara a realocação de buffers numa troca
+     de qualidade/resolução pra nunca aparecer frame preto */
+  #freezeFrame { position: absolute; inset: 0; width: 100%; height: 100%;
+    display: none; pointer-events: none; z-index: 1; }
+  #glLost { position: absolute; inset: 0; display: none; align-items: center;
+    justify-content: center; text-align: center; padding: 24px; z-index: 40;
+    background: rgba(10,16,13,.88); color: #fff7ea; font-weight: 800; font-size: 16px; }
+  #glLost.on { display: flex; }
   #grade { position: absolute; inset: 0; pointer-events: none; z-index: 2;
     background: radial-gradient(ellipse at 50% 42%, rgba(255,196,96,.05) 0%, rgba(0,0,0,0) 52%, rgba(26,13,2,.2) 100%); }
 
@@ -158,6 +167,7 @@
   #pausedTag.on { display: flex; }
   .pause-panel {
     pointer-events: auto; text-align: center; padding: 26px 28px 24px; margin: 0 18px;
+    width: min(340px, calc(100% - 36px)); display: flex; flex-direction: column; align-items: stretch;
     background: linear-gradient(180deg, rgba(20,38,29,.95), rgba(11,22,17,.97));
     border: 1.5px solid rgba(255,247,234,.32); border-radius: 26px;
     box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 24px 48px rgba(0,0,0,.55);
@@ -168,7 +178,7 @@
   }
   .pause-sub { margin-top: 8px; font-size: 13.5px; font-weight: 700; color: rgba(255,243,218,.8); }
   #btnResume {
-    margin-top: 18px; min-width: 240px; min-height: 68px; padding: 12px 30px; cursor: pointer;
+    margin-top: 18px; width: 100%; min-height: 68px; padding: 12px 30px; cursor: pointer;
     font-family: "Archivo Black", sans-serif; font-size: 21px; letter-spacing: .04em; color: #17301f;
     background: linear-gradient(180deg,#9df0bd,#2fbf71 65%,#178a4c);
     border: 3px solid #17301f; border-radius: 19px;
@@ -178,6 +188,19 @@
   #btnResume:active { transform: translateY(5px); box-shadow: 0 2px 0 #17301f; }
   #btnResume small { display: block; font-family: "Archivo", sans-serif; font-weight: 800;
     font-size: 11px; letter-spacing: .09em; text-transform: uppercase; margin-top: 2px; }
+  #btnHome {
+    margin-top: 12px; width: 100%; min-height: 64px; padding: 11px 24px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 11px;
+    font-family: "Archivo Black", sans-serif; font-size: 20px; letter-spacing: .06em; color: #17301f;
+    background: linear-gradient(180deg,#ffe98f,#ffd23e 62%,#f5b301);
+    border: 3px solid #17301f; border-radius: 19px;
+    box-shadow: 0 7px 0 #17301f, inset 0 2px 0 rgba(255,255,255,.6), 0 16px 30px rgba(0,0,0,.4);
+    touch-action: manipulation;
+  }
+  #btnHome:active { transform: translateY(5px); box-shadow: 0 2px 0 #17301f; }
+  #btnHome svg { width: 26px; height: 26px; flex: 0 0 auto; }
+  #btnHome small { display: block; font-family: "Archivo", sans-serif; font-weight: 800;
+    font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; margin-top: 2px; }
 
   /* ---------- Controles ---------- */
   #controls { position: absolute; inset: 0; pointer-events: none; display: none; z-index: 8; }
@@ -540,6 +563,23 @@
   .rank-name { font-weight: 900; font-size: 16px; color: #fff7ea; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rank-name .you { font-size: 10px; font-weight: 900; letter-spacing: .08em; color: #17301f;
     background: #ffd23e; border-radius: 99px; padding: 2px 7px; margin-left: 7px; vertical-align: 2px; text-transform: uppercase; }
+  #rankingList li.dev { position: relative; overflow: hidden;
+    background: linear-gradient(115deg, rgba(255,210,62,.34), rgba(23,48,31,.92) 55%, rgba(255,154,60,.28));
+    border: 2px solid #ffd23e;
+    box-shadow: 0 0 0 1px rgba(255,210,62,.55), 0 0 22px rgba(255,190,40,.45), 0 10px 24px rgba(0,0,0,.45); }
+  #rankingList li.dev::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(105deg, transparent 32%, rgba(255,247,234,.22) 48%, transparent 62%);
+    transform: translateX(-120%); animation: devShine 3.2s ease-in-out infinite; }
+  @keyframes devShine { 0%,55% { transform: translateX(-120%); } 85%,100% { transform: translateX(120%); } }
+  #rankingList li.dev .rank-pos { background: linear-gradient(180deg,#fff3b0,#f5b301); color: #17301f; border-color: #17301f;
+    box-shadow: 0 0 14px rgba(255,210,62,.8); }
+  #rankingList li.dev .rank-name { color: #ffe98f; text-shadow: 0 1px 8px rgba(255,190,40,.45); }
+  .dev-badge { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px;
+    font-size: 10px; font-weight: 900; letter-spacing: .09em; text-transform: uppercase; color: #17301f;
+    background: linear-gradient(180deg,#ffe98f,#f5b301); border: 1.5px solid #17301f; border-radius: 99px;
+    padding: 3px 9px; box-shadow: 0 2px 0 rgba(23,48,31,.9), 0 0 12px rgba(255,210,62,.55); white-space: nowrap; }
+  .dev-badge svg { width: 12px; height: 12px; flex: 0 0 auto; }
+  @media (prefers-reduced-motion: reduce) { #rankingList li.dev::after { animation: none; display: none; } }
   .rank-date { font-size: 11.5px; font-weight: 700; color: rgba(255,243,218,.66); margin-top: 1px; }
   .rank-score { font-weight: 900; font-size: 18px; color: #ffd23e; font-variant-numeric: tabular-nums; text-align: right; }
   .rank-score small { display: block; font-size: 10px; font-weight: 800; letter-spacing: .1em; color: rgba(255,243,218,.66); }
@@ -677,11 +717,17 @@
     </div>
   </div>
 
+  <div id="glLost" role="alert">Recuperando os gráficos do busão…</div>
+
   <div id="pausedTag" role="dialog" aria-label="Jogo pausado">
     <div class="pause-panel">
       <div class="pause-title">Pausado</div>
       <div class="pause-sub">O busão tá esperando tu voltar.</div>
       <button id="btnResume">▶ CONTINUAR<small>voltar pra viagem</small></button>
+      <button id="btnHome" type="button" aria-label="Voltar ao menu principal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.8 9.3V20a1 1 0 0 0 1 1h3.4v-6.2h3.6V21h3.4a1 1 0 0 0 1-1V9.3"/></svg>
+        <span>HOME<small>menu principal · encerra a partida</small></span>
+      </button>
     </div>
   </div>
 
@@ -708,10 +754,10 @@
         </div>
         <div class="gfx-row"><span class="gfx-lab">Gráficos</span>
           <div class="gfx-seg" id="gfxSeg" role="group" aria-label="Qualidade gráfica">
-            <button type="button" data-gfx="auto" class="on">Auto</button>
+            <button type="button" data-gfx="auto">Auto</button>
             <button type="button" data-gfx="ultra">Ultra</button>
             <button type="button" data-gfx="alta">Alta</button>
-            <button type="button" data-gfx="leve">Leve</button>
+            <button type="button" data-gfx="leve" class="on">Leve</button>
           </div>
         </div>
         <div id="menuBest"></div>
@@ -737,7 +783,7 @@
       <div id="rankBoxTitle">Ranking do 101</div>
       <div id="rankBoxText">Conferindo se tua pontuação entrou…</div>
       <form id="rankForm" autocomplete="off">
-        <input id="rankName" type="text" maxlength="16" placeholder="Teu nome ou apelido"
+        <input id="rankName" type="text" maxlength="24" placeholder="Teu nome ou apelido"
           aria-label="Nome ou apelido para o ranking" enterkeyhint="done" />
         <button type="submit" id="btnRankSubmit">REGISTRAR</button>
       </form>
@@ -779,7 +825,7 @@
       <div><b>Anda pra trás</b>Quando o cobrador mandar, vai pro fundo: o corredor aperta a cada ponto</div>
       <div><b>Desce no ponto</b>No Jequiezinho, corre pra porta antes que o busão saia de novo</div>
       <div style="grid-column: span 2"><b>Achou banco livre? Senta</b>Perto de um lugar vazio aparece SENTAR: sentado tu recupera o fôlego e não precisa segurar nas curvas. Se um idoso ou gestante pedir o lugar, ceder rende respeito</div>
-      <div style="grid-column: span 2"><b>Ambulante e som alto</b>Num ponto sobe o ambulante gritando "água gelada!": perto dele, compra uma água pra recuperar o fôlego e baixar o calor — ele desce no ponto seguinte. E se subir um com o som no talo, perto dele dá pra pedir pra baixar: pode render respeito… ou treta de luva. E cuidado com o Odorico do suvaco: perto dele o fôlego cai — segurando na barra do lado dele, pior ainda. Já a Dra. Kezz, de jaleco branco, é o contrário: passando mal perto dela, ela te ajuda a respirar</div>
+      <div style="grid-column: span 2"><b>Ambulante e som alto</b>Num ponto sobe o ambulante gritando "água gelada!": perto dele, compra uma água pra recuperar o fôlego e baixar o calor — ele desce no ponto seguinte. E se subir um com o som no talo, perto dele dá pra pedir pra baixar: pode render respeito… ou treta de luva. E cuidado com o Odorico do suvaco: perto dele o fôlego cai — segurando na barra do lado dele, pior ainda. Já a Dra. Kezz, de jaleco branco, é o contrário: quando ela pega o 101 — nem toda viagem ela aparece, e o ponto onde ela sobe muda — passando mal perto dela, ela te ajuda a respirar. E o Anrrique, de camiseta preta e cordão de girassóis, também aparece só em algumas viagens, sempre com um sorriso e uma palavra boa pra quem passa</div>
     </div>
     <div class="overlay-actions">
       <button class="big-btn" id="btnHowBack">VOLTAR</button>
@@ -843,8 +889,30 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.1;
 renderer.shadowMap.enabled = !SOFTWARE_GL;
 renderer.shadowMap.type = THREE.PCFShadowMap;
-renderer.shadowMap.autoUpdate = false; /* sombra a cada 2 frames: suave e leve */
+renderer.shadowMap.autoUpdate = false; /* sombra espaçada por nível: suave e leve */
+renderer.domElement.id = "glCanvas";
 stage.insertBefore(renderer.domElement, stage.firstChild);
+/* foto do último frame pra mascarar realocação de buffer (anti frame preto) */
+var freezeCanvas = document.createElement("canvas");
+freezeCanvas.id = "freezeFrame";
+stage.insertBefore(freezeCanvas, renderer.domElement.nextSibling);
+var freezeShown = false;
+function showFreezeFrame() {
+  try {
+    var src = renderer.domElement;
+    if (!src.width || !src.height) return false;
+    if (freezeCanvas.width !== src.width) freezeCanvas.width = src.width;
+    if (freezeCanvas.height !== src.height) freezeCanvas.height = src.height;
+    freezeCanvas.getContext("2d").drawImage(src, 0, 0);
+    freezeCanvas.style.display = "block";
+    freezeShown = true;
+    return true;
+  } catch (e) { return false; }
+}
+function hideFreezeFrame() {
+  freezeCanvas.style.display = "none";
+  freezeShown = false;
+}
 var scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9fd3ee);
 scene.fog = new THREE.Fog(0xcfe6f2, 18, 60);
@@ -853,15 +921,82 @@ camera.rotation.order = "YXZ";
 scene.add(camera);
 var fightCamK = 0; /* 0 = câmera normal, 1 = enquadramento recuado da treta */
 var postResize = null; /* pipeline de pós-processo registra o resize dele aqui */
+var pausedFrameDrawn = false; /* pausado: desenha 1 frame e congela (sem gastar GPU) */
+var frameDrawn = false;
+var pendingResize = false, pendingQuality = null, pendingPR = null;
+var lastStageW = 0, lastStageH = 0, lastAppliedPR = 0, lastBloomDiv = 0;
 
-function resize() {
+function applyResizeNow() {
   var w = stage.clientWidth, h = stage.clientHeight;
+  if (!w || !h) return;
+  lastStageW = w; lastStageH = h; lastAppliedPR = curPR;
+  lastBloomDiv = (typeof GFX !== "undefined" && GFX.bloomDiv) || 0;
+  renderer.setPixelRatio(curPR);
   renderer.setSize(w, h);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   if (postResize) postResize();
+  pausedFrameDrawn = false;
+}
+/* Resize NUNCA realoca buffer fora do loop: setSize limpa o canvas e o
+   navegador pode apresentar esse buffer limpo = piscada preta. Fora do
+   loop só agenda; o loop fotografa o frame, mostra a foto, realoca atrás
+   dela e só tira a foto depois do frame novo desenhado. */
+function resize() {
+  var w = stage.clientWidth, h = stage.clientHeight;
+  if (!w || !h) return;
+  var bd = (typeof GFX !== "undefined" && GFX.bloomDiv) || 0;
+  if (frameDrawn && w === lastStageW && h === lastStageH &&
+      curPR === lastAppliedPR && bd === lastBloomDiv) return; /* nada mudou */
+  /* barra do navegador mexendo na altura no meio da partida: mantém o
+     buffer (o CSS estica) em vez de realocar e piscar */
+  if (frameDrawn && w === lastStageW && Math.abs(h - lastStageH) < 100 &&
+      typeof state !== "undefined" && (state === "playing" || state === "intro") &&
+      curPR === lastAppliedPR && bd === lastBloomDiv) return;
+  if (!frameDrawn) { applyResizeNow(); return; }
+  pendingResize = true;
 }
 window.addEventListener("resize", resize);
+/* chamado pelo loop logo depois de desenhar (foto do canvas ainda válida) */
+function processPendingGraphics() {
+  if (!pendingResize && !pendingQuality && pendingPR === null) return;
+  /* se a foto já tá na tela, mantém ela: fotografar de novo pegaria o
+     canvas já limpo pela realocação anterior */
+  var masked = freezeShown || (frameDrawn && showFreezeFrame());
+  if (typeof adaptGraceUntil === "number")
+    adaptGraceUntil = Math.max(adaptGraceUntil, performance.now() + 900);
+  if (pendingPR !== null) { curPR = pendingPR; pendingPR = null; }
+  if (pendingQuality) {
+    var q = pendingQuality; pendingQuality = null;
+    applyQualityNow(q.level, q.snap);
+  }
+  if (pendingResize) { pendingResize = false; applyResizeNow(); }
+  if (!masked) hideFreezeFrame();
+}
+/* GPU resetou/perdeu o contexto: segura a foto, avisa e volta num nível
+   seguro (sem MSAA/reflexo) em vez de ficar na tela preta */
+renderer.domElement.addEventListener("webglcontextlost", function (e) {
+  e.preventDefault();
+  showFreezeFrame();
+  var lost = $("glLost"); if (lost) lost.classList.add("on");
+});
+renderer.domElement.addEventListener("webglcontextrestored", function () {
+  var lost = $("glLost"); if (lost) lost.classList.remove("on");
+  try {
+    if (typeof post !== "undefined" && post.ready) {
+      [post.rtScene, post.rtA, post.rtB, post.rtC, post.rtD, post.rtReflect]
+        .forEach(function (rt) { if (rt) rt.dispose(); });
+    }
+    if (typeof sun !== "undefined" && sun.shadow.map) {
+      sun.shadow.map.dispose(); sun.shadow.map = null;
+    }
+  } catch (err) {}
+  frameDrawn = false;
+  lastStageW = 0; lastStageH = 0;
+  if (typeof GFX !== "undefined") applyQuality(Math.min(GFX.level, 1), true);
+  resize();
+  pausedFrameDrawn = false;
+});
 
 scene.add(new THREE.HemisphereLight(0xfff2d8, 0x44554c, 0.42));
 var sun = new THREE.DirectionalLight(0xffd9a3, 2.75);
@@ -939,7 +1074,7 @@ function pbrMaps(name, size, heightFn, roughFn, strength, rx, ry) {
     var t = new THREE.CanvasTexture(c);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(rx || 1, ry || 1);
-    t.anisotropy = SOFTWARE_GL ? 1 : Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    t.anisotropy = SOFTWARE_GL ? 1 : Math.min(4, renderer.capabilities.getMaxAnisotropy());
     return t;
   }
   var out = { normal: tex(nc), rough: tex(rc) };
@@ -1080,7 +1215,7 @@ function makeTex(w, h, draw, repeatX, repeatY) {
   draw(c.getContext("2d"), w, h);
   var t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = SOFTWARE_GL ? 1 : Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  t.anisotropy = SOFTWARE_GL ? 1 : Math.min(4, renderer.capabilities.getMaxAnisotropy());
   if (repeatX) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeatX, repeatY || 1); }
   return t;
 }
@@ -2466,7 +2601,14 @@ var ARCHETYPES = {
   kezz: { sex: "f", top: "scrubs", sleeve: "long", shirt: [0x16222f],
     pants: [0x141e29], bottom: "pants", shoe: "sneaker", shoeC: [0xf2f2f2],
     hair: ["wavyLong"], hairC: [0x14100d], skin: [0x9c6642],
-    body: [0.92], coat: true, smile: true, blush: true, scale: [0.99, 0.99] }
+    body: [0.92], coat: true, smile: true, blush: true, scale: [0.99, 0.99] },
+  /* Anrrique: rapaz magro, pele morena clara, cabelo castanho cacheado
+     bem volumoso, sorriso largo mostrando os dentes, camiseta preta
+     básica e o cordão de girassóis com crachá no pescoço */
+  anrrique: { sex: "m", top: "tee", sleeve: "short", shirt: [0x16181c],
+    pants: [0x2b3a55], bottom: "jeans", shoe: "sneaker", shoeC: [0xf2f2f2],
+    hair: ["curlyBig"], hairC: [0x3a2415], skin: [0xc68863],
+    body: [0.84], smile: true, noBeard: true, sunflowerLanyard: true, scale: [1.0, 1.0] }
 };
 var ARCH_POOL_M = ["social", "bigode", "estudanteM", "senhor", "jovem", "barrigudo",
   "magrinho", "feirante", "idoso", "trabalhador", "social", "estudanteM"];
@@ -2721,6 +2863,48 @@ function makePerson(opts) {
       rbox(0.05, 0.02, 0.012, 0.003, mat(0x2456a8, 0.7), 0.085, torsoY + 0.102, frontZ + 0.013, body);
       blob(0.013, skin, 0.072, torsoY + 0.068, frontZ + 0.02, body, 1, 1.15, 0.4);
     }
+    if (A.sunflowerLanyard) {
+      /* cordão de girassóis: faixa verde em V do pescoço ao peito,
+         girassolzinho amarelo de miolo marrom ao longo da faixa e
+         crachá branco bem visível com faixa colorida */
+      var lanyardM = mat(0x1e7a3c, 0.85);
+      var petalM = mat(0xffc61a, 0.7), seedM = mat(0x5b3a1a, 0.85);
+      var neckBand = new THREE.Mesh(new THREE.TorusGeometry(0.066, 0.014, 7, 20), lanyardM);
+      neckBand.position.set(0, torsoY + 0.335, 0.006);
+      neckBand.rotation.x = Math.PI / 2 - 0.3;
+      neckBand.scale.set(1, 0.85, 1);
+      body.add(neckBand);
+      [-1, 1].forEach(function (ls) {
+        var strap = rbox(0.034, 0.39, 0.012, 0.005, lanyardM,
+          ls * 0.043, torsoY + 0.155, frontZ + 0.016, body);
+        strap.rotation.z = -ls * 0.23;
+        strap.rotation.x = -0.06;
+        [0.12, 0.38, 0.64, 0.88].forEach(function (lt) {
+          var fx = ls * (0.082 - lt * 0.078), fy = torsoY + 0.325 - lt * 0.34;
+          var flower = cyl(0.017, 0.017, 0.009, petalM, fx, fy, frontZ + 0.026, body, 10);
+          flower.rotation.x = Math.PI / 2;
+          var seed = cyl(0.008, 0.008, 0.011, seedM, fx, fy, frontZ + 0.027, body, 8);
+          seed.rotation.x = Math.PI / 2;
+        });
+      });
+      var clip = rbox(0.026, 0.035, 0.014, 0.004, mat(0xb9c0c8, 0.35, 0.7),
+        0, torsoY - 0.005, frontZ + 0.02, body);
+      var idCard = rbox(0.088, 0.118, 0.012, 0.006, MAT.white,
+        0, torsoY - 0.085, frontZ + 0.02, body);
+      idCard.rotation.z = 0.03;
+      /* faixa do crachá com as cores do quebra-cabeça */
+      [0xe8483a, 0xffc61a, 0x2e7bd9, 0x2e9e6b].forEach(function (cc, ci2) {
+        rbox(0.02, 0.026, 0.014, 0.003, mat(cc, 0.7),
+          -0.0315 + ci2 * 0.021, torsoY - 0.04, frontZ + 0.021, body);
+      });
+      blob(0.016, skin, -0.022, torsoY - 0.082, frontZ + 0.028, body, 1, 1.18, 0.4); /* foto */
+      rbox(0.04, 0.009, 0.013, 0.003, mat(0x9aa4ae, 0.8), 0.014, torsoY - 0.072, frontZ + 0.021, body);
+      rbox(0.04, 0.009, 0.013, 0.003, mat(0xc4ccd4, 0.8), 0.014, torsoY - 0.09, frontZ + 0.021, body);
+      var idFlower = cyl(0.014, 0.014, 0.01, petalM, 0.026, torsoY - 0.118, frontZ + 0.027, body, 10);
+      idFlower.rotation.x = Math.PI / 2;
+      var idSeed = cyl(0.0065, 0.0065, 0.012, seedM, 0.026, torsoY - 0.118, frontZ + 0.028, body, 8);
+      idSeed.rotation.x = Math.PI / 2;
+    }
     if (A.chain || opts.chain) {
       var chain = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.007, 6, 22, Math.PI), mat(0xc9a227, 0.3, 0.75));
       chain.position.set(0, torsoY + 0.3, 0.045);
@@ -2786,6 +2970,17 @@ function makePerson(opts) {
     [[-0.1, 0.13, 0.03], [0.1, 0.13, 0.03], [0, 0.185, -0.02], [-0.125, 0.04, -0.02],
      [0.125, 0.04, -0.02], [-0.06, 0.17, 0.06], [0.06, 0.17, 0.06]].forEach(function (cp) {
       blob(0.055, hairM, cp[0] * faceW, cp[1], cp[2], headG, 1, 0.92, 1);
+    });
+  } else if (hairStyle === "curlyBig") {
+    /* cacheado volumoso: massa alta e cheia, cachinhos em volta,
+       testa livre e laterais acima da orelha */
+    blob(0.122, hairM, 0, 0.085, -0.016, headG, faceW * 1.06, 1.08, 1.02);
+    [[-0.085, 0.15, 0.04], [0.085, 0.15, 0.04], [0, 0.19, -0.01], [-0.12, 0.08, 0.01],
+     [0.12, 0.08, 0.01], [-0.045, 0.175, 0.055], [0.045, 0.175, 0.055],
+     [-0.11, 0.125, -0.05], [0.11, 0.125, -0.05], [0, 0.145, -0.09],
+     [-0.118, 0.015, -0.03], [0.118, 0.015, -0.03], [-0.07, 0.185, -0.055],
+     [0.07, 0.185, -0.055], [0, 0.16, 0.065]].forEach(function (cp) {
+      blob(0.052, hairM, cp[0] * faceW, cp[1], cp[2], headG, 1, 0.94, 1);
     });
   } else if (hairStyle === "curly" || hairStyle === "curlyLong") {
     blob(0.112, hairM, 0, 0.07, -0.014, headG, faceW, 1.02, 0.98);
@@ -2928,7 +3123,7 @@ function makePerson(opts) {
     var nose = wedge(0.034, 0.075, 0.03, shadeMat(skinC, 0.94), 0, -0.012, 0.1, headG);
     nose.rotation.x = 0.08;
     blob(0.016, skin, 0, -0.05, 0.102, headG, 1.3, 0.6, 0.8); /* ponta/base do nariz */
-    var hasBeard = A.beard ? Math.random() < A.beard
+    var hasBeard = A.noBeard ? false : A.beard ? Math.random() < A.beard
       : (A.sex === "m" && (hairStyle === "short" || hairStyle === "curly" || hairStyle === "buzz") && Math.random() < 0.28);
     var hasMustache = !hasBeard && (A.mustache === true || (A.mustache && Math.random() < A.mustache));
     if (hasBeard) {
@@ -3468,24 +3663,50 @@ function buildPeople() {
     special: "stink", enterOrder: 998
   });
 
-  /* Dra. Kezz: já vem dentro, de jaleco, segurando na barra —
-     fica a viagem toda e ajuda quem passar mal perto dela */
+  /* Dra. Kezz: de jaleco, segurando na barra — mas nem sempre pega
+     o 101: tem taxa de aparição por partida e, quando aparece, sobe
+     num ponto sorteado e fica num lugar sorteado do corredor.
+     Ajuda quem passar mal perto dela */
   var kezzP = makePerson({
     archetype: "kezz", holdArm: 1, pattern: 0, scale: 0.99,
     skin: 0x9c6642, hair: 0x14100d, shirt: 0x16222f, pants: 0x141e29
   });
-  kezzP.position.set(0.34, 0, -1.15);
+  kezzP.visible = false;
+  kezzP.position.set(0.95, 0, -3.98);
   kezzP.rotation.y = Math.PI - 0.35;
   busGroup.add(kezzP);
   standingPeople.push({
     group: kezzP, slot: { x: 0.34, z: -1.15, hold: 1 }, index: 92,
-    state: "standing", path: [], pathI: 0, wait: 0,
+    state: "hidden", path: [], pathI: 0, wait: 0,
     pushCooldown: 0, bagSwing: 0,
     name: "Dra. Kezz", temper: 1.6,
     patienceMax: 150, patience: 150,
     bumpCooldown: 0, lastBumpAgo: 99, facePlayerTimer: 0, homeRotY: Math.PI - 0.35,
     respect: false, calmCooldown: 0, warnedLevel: 0,
     special: "kezz", enterOrder: 997
+  });
+
+  /* Anrrique: de camiseta preta e cordão de girassóis, segurando na
+     barra e sempre com um sorriso pra quem passa — também com taxa
+     de aparição: nem toda viagem ele pega o 101, e o ponto e o
+     lugar onde fica são sorteados */
+  var anrriqueP = makePerson({
+    archetype: "anrrique", holdArm: 1, pattern: 0, scale: 1.0,
+    skin: 0xc68863, hair: 0x3a2415, shirt: 0x16181c, pants: 0x2b3a55
+  });
+  anrriqueP.visible = false;
+  anrriqueP.position.set(0.95, 0, -3.98);
+  anrriqueP.rotation.y = Math.PI - 0.3;
+  busGroup.add(anrriqueP);
+  standingPeople.push({
+    group: anrriqueP, slot: { x: 0.34, z: 2.72, hold: 1 }, index: 93,
+    state: "hidden", path: [], pathI: 0, wait: 0,
+    pushCooldown: 0, bagSwing: 0,
+    name: "Anrrique", temper: 1.7,
+    patienceMax: 160, patience: 160,
+    bumpCooldown: 0, lastBumpAgo: 99, facePlayerTimer: 0, homeRotY: Math.PI - 0.3,
+    respect: false, calmCooldown: 0, warnedLevel: 0,
+    special: "anrrique", enterOrder: 996
   });
 }
 
@@ -3867,8 +4088,10 @@ function setupShadows() {
     if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
     var r = o.geometry.boundingSphere ? o.geometry.boundingSphere.radius : 1;
     o.receiveShadow = !m.transparent &&
-      (r > 0.17 || m === MAT.floor || m === MAT.seat || m === MAT.wall || m === MAT.wallLow);
-    o.castShadow = !m.transparent && m !== MAT.floor && r > 0.095 &&
+      (r > 0.19 || m === MAT.floor || m === MAT.seat || m === MAT.wall || m === MAT.wallLow);
+    /* peça miúda (dedo, botão, argola) não desenha sombra: corta
+       centenas de draw calls do mapa de sombra sem mudar o visual */
+    o.castShadow = !m.transparent && m !== MAT.floor && r > 0.12 &&
       !(m.emissiveIntensity > 0.6) && o.geometry.type !== "PlaneGeometry";
   });
   /* sentado fica atrás do banco: quem desenha a sombra é o banco e o pilar */
@@ -3878,7 +4101,9 @@ function setupShadows() {
   renderer.shadowMap.needsUpdate = true;
 }
 
-var GFX = { mode: "auto", level: 2, shaftK: 1, post: true };
+/* o jogo SEMPRE abre no Leve (render direto, liso em qualquer
+   aparelho); Auto/Alta/Ultra só se a pessoa selecionar no menu */
+var GFX = { mode: "leve", level: 0, shaftK: 0.6, post: false, bloomDiv: 3, shadowEvery: 6 };
 var sceneReady = false;
 function initScene() {
   buildExterior();
@@ -4020,6 +4245,15 @@ var FALAS_KEZZ = [
   "<b>Dra. Kezz:</b> Saí do plantão agora, mas tô de olho em vocês.",
   "<b>Dra. Kezz:</b> Água, gente. Água salva mais que remédio."
 ];
+var FALAS_ANRRIQUE = [
+  "<b>Anrrique:</b> Oi! Pegando o 101 também?",
+  "<b>Anrrique:</b> Com licença, viu? Obrigado!",
+  "<b>Anrrique:</b> Tá lotado hoje, né? Mas a gente chega!",
+  "<b>Anrrique:</b> Segura firme aí que a curva vem!",
+  "<b>Anrrique:</b> Adoro passar pela ponte, a vista é bonita.",
+  "<b>Anrrique:</b> Se precisar de espaço, eu chego pra cá.",
+  "<b>Anrrique:</b> Bom dia pra todo mundo aí!"
+];
 var FALAS_COBRADOR = [
   "<b>Cobrador:</b> Anda pra trás, gente! Tem espaço lá no fundo!",
   "<b>Cobrador:</b> Passa a catraca e anda, pessoal!",
@@ -4053,7 +4287,13 @@ function newGame() {
     complaintIn: 3, musicBeat: 0, musicStep: 0, noteIn: 0,
     /* Odorico do suvaco: sobe num ponto livre, desce dois pontos depois */
     stinkStop: 1, stinkState: "idle", stinkLevel: 0,
-    kezzHelpCd: 0, kezzSayIn: 9,
+    /* Dra. Kezz e Anrrique: taxa de aparição por partida (55% cada,
+       sorteios independentes — pode não vir nenhum, vir um só ou os
+       dois). Quem aparece sobe num ponto sorteado da viagem (1 a 4,
+       nunca o mesmo ponto pros dois) e fica num lugar sorteado */
+    kezzStop: -1, kezzState: "idle",
+    anrriqueStop: -1, anrriqueState: "idle",
+    kezzHelpCd: 0, kezzSayIn: 9, anrriqueSayIn: 14,
     stinkWarnCd: 0, stinkComplaintIn: 4,
     actionBtn: null
   };
@@ -4061,6 +4301,9 @@ function newGame() {
     return s !== g.vendorStop && s !== g.vendorStop + 2;
   });
   g.stinkStop = pick(livres);
+  var guestStops = [1, 2, 3, 4].sort(function () { return Math.random() - 0.5; });
+  if (Math.random() < 0.55) g.kezzStop = guestStops.pop();
+  if (Math.random() < 0.55) g.anrriqueStop = guestStops.pop();
   return g;
 }
 var player = {
@@ -4331,10 +4574,11 @@ function sanitizeScoreEntry(raw) {
   score = Math.min(score, 999999);
   var name = cleanPlayerName(raw.name);
   if (!name || nameIsBlocked(name)) name = "Passageiro";
+  var dev = !!(raw.dev === true || raw.dev === 1 || /\u00A9/.test(String(raw.name || "")));
   var date = new Date(raw.date);
   var iso = isNaN(date.getTime()) ? new Date().toISOString() : date.toISOString();
   var id = String(raw.id || (name + "|" + score + "|" + iso)).slice(0, 48);
-  return { id: id, name: name, score: score, date: iso, pending: !!raw.pending };
+  return { id: id, name: name, score: score, date: iso, pending: !!raw.pending, dev: dev };
 }
 function sortScores(list) {
   return list.sort(function (a, b) {
@@ -4346,7 +4590,7 @@ function mergeScores(a, b) {
   (a || []).concat(b || []).forEach(function (raw) {
     var e = sanitizeScoreEntry(raw);
     if (!e) return;
-    if (byId[e.id]) { byId[e.id].pending = byId[e.id].pending && e.pending; return; }
+    if (byId[e.id]) { byId[e.id].pending = byId[e.id].pending && e.pending; byId[e.id].dev = byId[e.id].dev || e.dev; return; }
     byId[e.id] = e; out.push(e);
   });
   return sortScores(out).slice(0, RANKING_CONFIG.storeN);
@@ -4398,7 +4642,7 @@ function rankingFetchRemote() {
 function rankingPushRemote(list) {
   var clean = list.filter(function (e) { return e.pending; })
     .slice(0, 20).map(function (e) {
-      return { id: e.id, name: e.name, score: e.score, date: e.date };
+      return { id: e.id, name: e.name, score: e.score, date: e.date, dev: e.dev ? 1 : 0 };
     });
   if (!clean.length) return Promise.resolve(true);
   return fetchWithTimeout(RANKING_CONFIG.endpoint, {
@@ -4460,7 +4704,7 @@ function renderRanking(list, online, loading) {
   ol.textContent = "";
   list.slice(0, RANKING_CONFIG.topN).forEach(function (e, i) {
     var li = document.createElement("li");
-    li.className = (i < 3 ? "p" + (i + 1) : "") + (mine.indexOf(e.id) !== -1 ? " me" : "");
+    li.className = (i < 3 ? "p" + (i + 1) : "") + (mine.indexOf(e.id) !== -1 ? " me" : "") + (e.dev ? " dev" : "");
     var pos = document.createElement("span");
     pos.className = "rank-pos"; pos.textContent = i + 1;
     var mid = document.createElement("span");
@@ -4475,7 +4719,16 @@ function renderRanking(list, online, loading) {
     dt.className = "rank-date";
     dt.textContent = fmtRankDate(e.date) +
       (e.pending && RANKING_CONFIG.endpoint ? " · aguardando conexão" : "");
-    mid.appendChild(nm); mid.appendChild(dt);
+    mid.appendChild(nm);
+    if (e.dev) {
+      var badge = document.createElement("span");
+      badge.className = "dev-badge";
+      badge.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 8.5 8 12l4-6 4 6 5-3.5-1.6 9.5H4.6L3 8.5z"/></svg>';
+      badge.appendChild(document.createTextNode("DEV \u00B7 Criador original"));
+      var badgeRow = document.createElement("div"); badgeRow.appendChild(badge);
+      mid.appendChild(badgeRow);
+    }
+    mid.appendChild(dt);
     var sc = document.createElement("span");
     sc.className = "rank-score"; sc.textContent = fmtScore(e.score);
     var small = document.createElement("small"); small.textContent = "pontos";
@@ -4548,7 +4801,7 @@ function prepareRankingEntry(score) {
       ? list[RANKING_CONFIG.topN - 1].score : 0;
     if (list.length < RANKING_CONFIG.topN || rankPendingScore > cutoff) {
       var input = $("rankName");
-      input.value = cleanPlayerName(rankStorageGet(RANK_KEYS.name) || "");
+      input.value = String(rankStorageGet(RANK_KEYS.name) || "").slice(0, 24);
       setRankBox("Você entrou pro ranking!",
         fmtScore(rankPendingScore) + " pontos" +
         (res.online ? " — escreve teu nome ou apelido pra registrar."
@@ -4565,16 +4818,18 @@ function prepareRankingEntry(score) {
 function submitRankingEntry(ev) {
   ev.preventDefault();
   if (rankSubmitted || rankPendingScore <= 0) return;
-  var name = cleanPlayerName($("rankName").value);
+  var typedName = $("rankName").value;
+  var name = cleanPlayerName(typedName);
+  var isDev = /\u00A9/.test(String(typedName || ""));
   var msg = $("rankMsg");
   function fail(text) { msg.textContent = text; msg.className = "on"; msg.id = "rankMsg"; }
   if (name.length < 2) { fail("Escreve um nome ou apelido com pelo menos 2 letras."); return; }
   if (nameIsBlocked(name)) { fail("Esse nome não pode ir pro ranking. Escolhe outro aí."); return; }
   rankSubmitted = true;
-  rankStorageSet(RANK_KEYS.name, name);
+  rankStorageSet(RANK_KEYS.name, String(typedName).trim().slice(0, 24));
   var entry = {
     id: Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
-    name: name, score: rankPendingScore,
+    name: name, score: rankPendingScore, dev: isDev,
     date: new Date().toISOString(), pending: true
   };
   rememberMyEntry(entry.id);
@@ -4879,9 +5134,23 @@ function stinkPerson() {
 function kezzPerson() {
   return standingPeople.filter(function (p) { return p.special === "kezz"; })[0] || null;
 }
+function anrriquePerson() {
+  return standingPeople.filter(function (p) { return p.special === "anrrique"; })[0] || null;
+}
+/* Anrrique simpático: cumprimenta quem passa perto, sem atrapalhar */
+function updateAnrrique(dt) {
+  var a = anrriquePerson();
+  if (!a || (a.state !== "standing" && a.state !== "entering") || G.fight) return;
+  G.anrriqueSayIn -= dt;
+  if (G.anrriqueSayIn > 0) return;
+  G.anrriqueSayIn = rand(19, 30);
+  var dist = Math.hypot(player.pos.x - a.group.position.x,
+    player.pos.z - a.group.position.z);
+  if (dist < 3.2 && !G.event) say(pick(FALAS_ANRRIQUE), 2300);
+}
 function kezzDistance() {
   var k = kezzPerson();
-  if (!k || k.state !== "standing") return 99;
+  if (!k || (k.state !== "standing" && k.state !== "entering")) return 99;
   return Math.hypot(player.pos.x - k.group.position.x,
     player.pos.z - k.group.position.z);
 }
@@ -4889,7 +5158,7 @@ function kezzDistance() {
    perto dela e segura o desmaio se o fôlego zerar do lado dela */
 function updateKezz(dt) {
   var k = kezzPerson();
-  if (!k || k.state !== "standing" || G.fight) return;
+  if (!k || (k.state !== "standing" && k.state !== "entering") || G.fight) return;
   G.kezzHelpCd = Math.max(0, G.kezzHelpCd - dt);
   var dist = kezzDistance();
   G.kezzSayIn -= dt;
@@ -5058,6 +5327,86 @@ function stinkLeave() {
   ];
   p.pathI = 0;
   say("<b>Odorico:</b> Desço aqui, gente! Valeu!", 2000);
+}
+/* Dra. Kezz / Anrrique subindo no ponto sorteado: entra pela porta
+   atrás de quem já tá embarcando e fica num lugar sorteado do
+   corredor (longe da multidão, mas com sorteio — nunca o mesmo) */
+function spawnGuest(p, kind) {
+  if (!p || p.state !== "hidden") return;
+  var candidates = [
+    { x: -0.36, z: -1.12 }, { x: 0.36, z: -1.12 },
+    { x: -0.36, z: -0.15 }, { x: 0.36, z: 0.32 },
+    { x: 0, z: 0.8 }, { x: -0.36, z: 1.25 },
+    { x: 0.36, z: 1.72 }, { x: -0.36, z: 2.2 },
+    { x: 0.36, z: 2.68 }, { x: 0, z: 3.15 },
+    { x: -0.36, z: 3.62 }, { x: 0.36, z: 4.1 },
+    { x: 0, z: 4.55 }
+  ];
+  var best = candidates[0], bestScore = -Infinity;
+  candidates.forEach(function (c) {
+    var minD = 9;
+    standingPeople.forEach(function (o) {
+      if (o === p || o.state === "hidden") return;
+      minD = Math.min(minD, Math.hypot(o.group.position.x - c.x, o.group.position.z - c.z));
+    });
+    var playerD = Math.hypot(player.pos.x - c.x, player.pos.z - c.z);
+    /* distância da multidão pesa, mas o sorteio decide entre os bons
+       lugares — e ninguém para colado em cima do jogador */
+    var score = Math.min(minD, 1.1) + Math.random() * 0.85 -
+      (playerD < 0.55 ? 0.8 : 0);
+    if (score > bestScore) { bestScore = score; best = c; }
+  });
+  p.slot = { x: best.x, z: best.z, hold: 1 };
+  p.homeRotY = (best.x > 0.1 ? -Math.PI / 2 : best.x < -0.1 ? Math.PI / 2
+    : pick([0, Math.PI])) + rand(-0.4, 0.4);
+  /* entra atrás da fila que já tá subindo neste ponto */
+  var queueWait = G.vendorState === "boarding" ? 1.15 : 0;
+  standingPeople.forEach(function (o) {
+    if (o !== p && o.state === "entering") queueWait = Math.max(queueWait, o.wait);
+  });
+  p.state = "entering";
+  p.wait = clamp(queueWait + rand(0.8, 1.2), 1.1, 5.2);
+  p.path = [
+    new THREE.Vector3(0.95, 0, -3.98),
+    new THREE.Vector3(0.38, 0, -3.5),
+    new THREE.Vector3(0.02, 0, -2.88),
+    new THREE.Vector3(best.x * 0.55, 0, best.z),
+    new THREE.Vector3(best.x, 0, best.z)
+  ];
+  p.pathI = 0;
+  p.group.visible = false;
+  p.group.position.copy(p.path[0]);
+  p.group.rotation.set(0, 0, 0);
+  p.patience = p.patienceMax;
+  p.respect = false;
+  setMood(p.group, 0);
+  G.crowd++;
+  var run = rankRun;
+  if (kind === "kezz") {
+    G.kezzState = "aboard";
+    G.kezzSayIn = rand(6, 10);
+    floatText("Subiu a Dra. Kezz!", "#7ee2a8", 20, 50, 30);
+    setTimeout(function () {
+      if (run === rankRun && state === "playing" && !G.fight && !G.event)
+        say("<b>Dra. Kezz:</b> Oi, gente! Saí do plantão, mas tô de olho em vocês.", 2400);
+    }, 3400);
+  } else {
+    G.anrriqueState = "aboard";
+    G.anrriqueSayIn = rand(7, 12);
+    floatText("Subiu o Anrrique!", "#ffd23e", 20, 50, 30);
+    setTimeout(function () {
+      if (run === rankRun && state === "playing" && !G.fight && !G.event)
+        say("<b>Anrrique:</b> Oi, pessoal! Com licença, obrigado!", 2400);
+    }, 3400);
+  }
+}
+function spawnKezz() {
+  if (G.kezzState !== "idle") return;
+  spawnGuest(kezzPerson(), "kezz");
+}
+function spawnAnrrique() {
+  if (G.anrriqueState !== "idle") return;
+  spawnGuest(anrriquePerson(), "anrrique");
 }
 function updateStink(dt, t) {
   var p = stinkPerson();
@@ -5494,6 +5843,7 @@ function updateSpecials(dt, t) {
   updateSom(dt, t);
   updateStink(dt, t);
   updateKezz(dt);
+  updateAnrrique(dt);
   updateActionButton();
 }
 
@@ -5570,29 +5920,40 @@ function resetCrowd() {
     if (stink.group.userData.stars) stink.group.userData.stars.visible = false;
     setMood(stink.group, 0);
   }
-  var kezz = kezzPerson();
-  if (kezz) {
-    kezz.state = "standing";
-    kezz.path = []; kezz.pathI = 0; kezz.wait = 0; kezz.bagSwing = 0;
-    kezz.patience = kezz.patienceMax; kezz.bumpCooldown = 0; kezz.lastBumpAgo = 99;
-    kezz.facePlayerTimer = 0; kezz.respect = false; kezz.calmCooldown = 0;
-    kezz.warnedLevel = 0; kezz.fightSpot = null; kezz.seatSpot = null;
-    kezz.group.visible = true;
-    kezz.group.position.set(kezz.slot.x, 0, kezz.slot.z);
-    kezz.group.rotation.set(0, Math.PI - 0.35, 0);
-    kezz.homeRotY = Math.PI - 0.35;
-    kezz.group.userData.body.rotation.set(0, 0, 0);
-    if (kezz.group.userData.alert) kezz.group.userData.alert.visible = false;
-    if (kezz.group.userData.stars) kezz.group.userData.stars.visible = false;
-    if (kezz.group.userData.gloveL) kezz.group.userData.gloveL.visible = false;
-    if (kezz.group.userData.gloveR) kezz.group.userData.gloveR.visible = false;
-    setMood(kezz.group, 0);
-  }
+  /* Dra. Kezz e Anrrique voltam pra fora do busão: se a taxa de
+     aparição sorteou eles nesta partida, sobem no ponto sorteado;
+     se não sorteou, nem aparecem */
+  [kezzPerson(), anrriquePerson()].forEach(function (p) {
+    if (!p) return;
+    p.state = "hidden";
+    p.path = []; p.pathI = 0; p.wait = 0; p.bagSwing = 0;
+    p.patience = p.patienceMax; p.bumpCooldown = 0; p.lastBumpAgo = 99;
+    p.facePlayerTimer = 0; p.respect = false; p.calmCooldown = 0;
+    p.warnedLevel = 0; p.fightSpot = null; p.seatSpot = null;
+    p.group.visible = false;
+    p.group.position.set(0.95, 0, -3.98);
+    p.group.rotation.set(0, 0, 0);
+    p.group.userData.body.rotation.set(0, 0, 0);
+    var pu = p.group.userData;
+    pu.armL.rotation.set(0, 0, pu.baseArmL);
+    pu.armR.rotation.set(0, 0, 2.72); /* segurando na barra quando parar */
+    pu.foreL.rotation.x = pu.foreBaseL;
+    pu.foreR.rotation.x = pu.foreBaseR;
+    if (pu.alert) pu.alert.visible = false;
+    if (pu.stars) pu.stars.visible = false;
+    if (pu.gloveL) pu.gloveL.visible = false;
+    if (pu.gloveR) pu.gloveR.visible = false;
+    if (pu.bag) pu.bag.visible = true;
+    if (pu.phoneMesh) pu.phoneMesh.visible = true;
+    setMood(p.group, 0);
+  });
   seatedPeople.forEach(function (p) { setMood(p, p.userData.tired ? 5 : 0); });
   standingPeople.sort(function (a, b) { return a.enterOrder - b.enterOrder; });
 }
 function startGame() {
   if (!sceneReady) return;
+  adaptGraceUntil = performance.now() + 1800;
+  resize(); /* aplica tamanho segurado durante a partida anterior, mascarado */
   audio(); startEngine();
   rankRun++;
   $("rankingScreen").classList.add("hide");
@@ -5685,6 +6046,7 @@ function endGame(won, title, reason) {
 function setPaused(on) {
   if (on && state === "playing") {
     state = "paused";
+    pausedFrameDrawn = false;
     el.pausedTag.classList.add("on");
     $("btnPause").textContent = "▶";
     $("btnPause").setAttribute("aria-label", "Continuar");
@@ -5697,10 +6059,60 @@ function setPaused(on) {
   }
 }
 function togglePause() { setPaused(state !== "paused"); }
+/* HOME da pausa: encerra a partida atual e volta pro menu principal */
+function goHome() {
+  if (state !== "paused") return;
+  if (G.fight) endFightCleanup();
+  rankRun++;
+  G.somMusic = false;
+  G.actionBtn = null; G.actionKey = "";
+  musicNotes.forEach(function (n) { n.t = 99; n.sprite.visible = false; });
+  /* partida nova zerada atrás do menu, igual à abertura do jogo */
+  G = newGame();
+  resetCrowd();
+  resetSpecials();
+  player.pos.set(0.1, 0, -2.85);
+  player.vel.set(0, 0);
+  player.yaw = Math.PI; player.pitch = -0.02; player.eyeH = 1.62;
+  player.holding = false; player.holdBlend = 0;
+  fightCamK = 0; camera.fov = 70; camera.updateProjectionMatrix();
+  el.btnHold.classList.remove("held", "danger");
+  el.hud.classList.remove("on", "fighting");
+  el.controls.classList.remove("on", "fighting", "seated", "action-on");
+  $("btnSeat").className = ""; $("seatAsk").className = "";
+  seatMarker.visible = false;
+  el.fightHud.classList.remove("on");
+  el.btnPunch.classList.remove("on", "hit", "cooling", "disabled");
+  el.impactFx.className = "";
+  if (playerGloveL) playerGloveL.visible = false;
+  if (playerGloveR) playerGloveR.visible = false;
+  el.bubble.classList.remove("on");
+  el.banner.className = "";
+  el.floats.innerHTML = "";
+  el.heatVignette.style.opacity = 0;
+  el.stinkVignette.style.opacity = 0;
+  el.flash.style.opacity = 0;
+  busGroup.userData.backMarker.visible = false;
+  busGroup.userData.doorMarker.visible = false;
+  el.pausedTag.classList.remove("on");
+  $("btnPause").textContent = "❚❚";
+  $("btnPause").setAttribute("aria-label", "Pausar");
+  if (AC && engineGain) engineGain.gain.setTargetAtTime(0, AC.currentTime, 0.08);
+  if (AC && roadGain) roadGain.gain.setTargetAtTime(0, AC.currentTime, 0.08);
+  $("rankingScreen").classList.add("hide");
+  $("howScreen").classList.add("hide");
+  el.end.classList.add("hide");
+  el.menu.classList.remove("hide");
+  updateMenuBest();
+  resize();
+  state = "menu";
+  lastTime = performance.now();
+}
 $("btnStart").addEventListener("click", startGame);
 $("btnAgain").addEventListener("click", startGame);
 $("btnPause").addEventListener("click", togglePause);
 $("btnResume").addEventListener("click", function () { setPaused(false); });
+$("btnHome").addEventListener("click", goHome);
 document.addEventListener("visibilitychange", function () {
   if (document.hidden && state === "playing") togglePause();
 });
@@ -6776,6 +7188,10 @@ function arriveStop() {
   if (G.stopIndex === G.vendorStop + 2) spawnSom();
   if (G.stopIndex === G.stinkStop) spawnStink();
   if (G.stopIndex === G.stinkStop + 2) stinkLeave();
+  /* Dra. Kezz / Anrrique: só sobem se a taxa de aparição sorteou
+     eles pra esta partida, cada um no seu ponto sorteado */
+  if (G.stopIndex === G.kezzStop) spawnKezz();
+  if (G.stopIndex === G.anrriqueStop) spawnAnrrique();
   G.calor = clamp(G.calor + 4, 0, 100);
   banner(STOPS[G.stopIndex] + (entrou ? " · subiu mais gente!" : ""), null, 2300);
   say(entrou ? pick(["Chega mais, cabe mais um!", "Anda pra trás que tem espaço!", "Aperta aí, gente!"]) : pick(FALAS), 2400);
@@ -7604,13 +8020,19 @@ function updateAudio() {
    motion blur (velocidade da câmera/curva/lombada/treta) +
    color grading quente de Jequié + reflexo planar do piso.
    Qualidade adaptativa: Auto sobe/desce conforme o FPS;
-   seletor no menu (Auto/Ultra/Alta/Leve). Leve = render direto.
+   seletor no menu (Auto/Ultra/Alta/Leve). Leve = render direto
+   e é o padrão de abertura: sempre começa no Leve, mesmo que a
+   pessoa tenha escolhido outro modo numa sessão anterior.
    ============================================================ */
+/* Tetos pensados pro POCO M7 (Mali-G52): o gargalo é fill-rate/banda
+   do pós-processo + redesenhar a cena pro reflexo e pra sombra.
+   Bloom em 1/3 da resolução (é borrão, ninguém percebe), reflexo
+   menor e mais espaçado, sombra espaçada — visual igual, frame liso. */
 var GFX_LEVELS = [
-  { post: false, bloom: 0, reflectEvery: 0, msaa: 0, pr: 1.0,  shadow: 512,  shaftK: 0.6,  blurK: 0 },
-  { post: true,  bloom: 1, reflectEvery: 0, msaa: 0, pr: 1.08, shadow: 640,  shaftK: 0.85, blurK: 0.6 },
-  { post: true,  bloom: 2, reflectEvery: 3, msaa: 2, pr: 1.22, shadow: 768,  shaftK: 1.0,  blurK: 0.85 },
-  { post: true,  bloom: 2, reflectEvery: 2, msaa: 4, pr: 1.35, shadow: 1024, shaftK: 1.1,  blurK: 1.0 }
+  { post: false, bloom: 0, bloomDiv: 3, reflectEvery: 0, reflSize: 192, msaa: 0, pr: 0.95, shadow: 512, shadowEvery: 6, shaftK: 0.6,  blurK: 0 },
+  { post: true,  bloom: 1, bloomDiv: 3, reflectEvery: 0, reflSize: 192, msaa: 0, pr: 1.0,  shadow: 640, shadowEvery: 5, shaftK: 0.85, blurK: 0.6 },
+  { post: true,  bloom: 2, bloomDiv: 3, reflectEvery: 4, reflSize: 224, msaa: 2, pr: 1.15, shadow: 640, shadowEvery: 4, shaftK: 1.0,  blurK: 0.85 },
+  { post: true,  bloom: 2, bloomDiv: 2, reflectEvery: 3, reflSize: 320, msaa: 4, pr: 1.3,  shadow: 896, shadowEvery: 3, shaftK: 1.1,  blurK: 1.0 }
 ];
 var QUAD_VERT = [
   "varying vec2 vUv;",
@@ -7679,7 +8101,7 @@ var post = { ready: false };
     "void main() {",
     "  vec2 dir = uBlur + (vUv - 0.5) * uRadial;",
     "  vec3 col;",
-    "  if (dot(dir, dir) < 1.6e-7) {",
+    "  if (dot(dir, dir) < 1.2e-6) { /* blur fraco = 1 tap só; 7 taps só em movimento forte */",
     "    col = texture2D(tScene, vUv).rgb;",
     "  } else {",
     "    col = vec3(0.0); vec3 center = vec3(0.0);",
@@ -7724,10 +8146,11 @@ postResize = function () {
   if (!post.ready) return;
   var w = Math.max(2, renderer.domElement.width), h = Math.max(2, renderer.domElement.height);
   post.rtScene.setSize(w, h);
-  post.rtA.setSize(Math.max(2, w >> 1), Math.max(2, h >> 1));
-  post.rtB.setSize(Math.max(2, w >> 1), Math.max(2, h >> 1));
-  post.rtC.setSize(Math.max(2, w >> 2), Math.max(2, h >> 2));
-  post.rtD.setSize(Math.max(2, w >> 2), Math.max(2, h >> 2));
+  var bd = GFX.bloomDiv || 3;
+  post.rtA.setSize(Math.max(2, Math.round(w / bd)), Math.max(2, Math.round(h / bd)));
+  post.rtB.setSize(Math.max(2, Math.round(w / bd)), Math.max(2, Math.round(h / bd)));
+  post.rtC.setSize(Math.max(2, Math.round(w / (bd * 2))), Math.max(2, Math.round(h / (bd * 2))));
+  post.rtD.setSize(Math.max(2, Math.round(w / (bd * 2))), Math.max(2, Math.round(h / (bd * 2))));
 };
 function quadPass(mat, target) {
   post.quadMesh.material = mat;
@@ -7748,6 +8171,7 @@ function renderReflection() {
   camera.updateMatrixWorld();
   _rv1.setFromMatrixPosition(camera.matrixWorld);
   camera.getWorldDirection(_rv2);
+  if (_rv2.y > 0.22) return; /* olhando pra cima: piso fora da tela, reflexo velho nem aparece */
   _rv3.set(0, 1, 0).applyQuaternion(camera.quaternion);
   reflCam.position.set(_rv1.x, 2 * planeY - _rv1.y, _rv1.z);
   reflCam.up.set(_rv3.x, -_rv3.y, _rv3.z);
@@ -7783,21 +8207,24 @@ function renderReflection() {
   REFL.uniforms.tReflect.value = post.rtReflect.texture;
 }
 
-function applyQuality(level, snapPR) {
+function applyQualityNow(level, snapPR) {
   GFX.level = level;
   var cfg = GFX_LEVELS[level];
-  GFX.post = cfg.post; GFX.bloom = cfg.bloom;
+  GFX.post = cfg.post; GFX.bloom = cfg.bloom; GFX.bloomDiv = cfg.bloomDiv;
   GFX.reflectEvery = cfg.reflectEvery; GFX.blurK = cfg.blurK;
-  GFX.shaftK = cfg.shaftK;
+  GFX.shaftK = cfg.shaftK; GFX.shadowEvery = cfg.shadowEvery;
   MAX_PR = SOFTWARE_GL ? 0.55 : cfg.pr;
-  if (snapPR || curPR > MAX_PR) curPR = MAX_PR;
+  /* Auto entra conservador (liso desde o 1º frame) e o adaptativo
+     sobe a resolução só com folga sustentada; manual entra no teto */
+  if (snapPR || curPR > MAX_PR)
+    curPR = GFX.mode === "auto" ? Math.min(MAX_PR, 1.08) : MAX_PR;
   renderer.setPixelRatio(curPR);
   var shadowSize = SOFTWARE_GL ? Math.min(cfg.shadow, 512) : cfg.shadow;
   if (sun.shadow.mapSize.x !== shadowSize) {
     sun.shadow.mapSize.set(shadowSize, shadowSize);
     if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
   }
-  var reflSize = SOFTWARE_GL ? 192 : level >= 3 ? 384 : 288;
+  var reflSize = SOFTWARE_GL ? 192 : cfg.reflSize;
   if (post.ready && post.rtReflect.width !== reflSize)
     post.rtReflect.setSize(reflSize, reflSize);
   if (post.ready && renderer.capabilities.isWebGL2 &&
@@ -7812,6 +8239,12 @@ function applyQuality(level, snapPR) {
     b.classList.toggle("on", b.getAttribute("data-gfx") === GFX.mode);
   });
 }
+/* troca de qualidade depois do 1º frame só acontece dentro do loop,
+   atrás da foto do frame (ver processPendingGraphics) */
+function applyQuality(level, snapPR) {
+  if (!frameDrawn) { applyQualityNow(level, snapPR); return; }
+  pendingQuality = { level: level, snap: snapPR };
+}
 $("gfxSeg").addEventListener("click", function (e) {
   var btn = e.target.closest ? e.target.closest("button[data-gfx]") : null;
   if (!btn) return;
@@ -7820,9 +8253,13 @@ $("gfxSeg").addEventListener("click", function (e) {
     GFX.mode === "leve" ? 0 : (SOFTWARE_GL ? 0 : 2);
   applyQuality(level, true);
 });
-GFX.mode = "auto";
-applyQuality(SOFTWARE_GL ? 0 : 2, true);
-window.__onibus101 = { GFX: GFX, getState: function () { return state; } };
+/* abertura sempre no Leve — a escolha de gráficos não é guardada
+   entre sessões; Alta/Ultra/Auto só valem se selecionar no menu */
+GFX.mode = "leve";
+applyQuality(0, true);
+window.__onibus101 = { GFX: GFX, renderer: renderer,
+  getState: function () { return state; },
+  getPR: function () { return curPR; } };
 
 var prevYaw = null, prevPitch = 0, prevLeanZ = 0, prevState = "";
 var blurVec = { x: 0, y: 0 }, renderFrameNo = 0;
@@ -7859,10 +8296,13 @@ function renderFrame(now) {
   }
   blurVec.x = lerp(blurVec.x, tx, 0.55);
   blurVec.y = lerp(blurVec.y, ty, 0.55);
-  var radial = (0.0016 * G.speed + Math.abs(leanVel) * 0.25 +
+  /* blur só em movimento forte (curva/lombada/treta/olhar rápido):
+     andando normal o composite cai no caminho de 1 tap */
+  if (Math.hypot(blurVec.x, blurVec.y) < 0.0011) { blurVec.x = 0; blurVec.y = 0; }
+  var radial = (Math.abs(leanVel) * 0.3 +
     (G.fight ? 0.0045 : 0) +
     (G.bumpT < 1.2 ? 0.007 * G.bumpPower * (1 - G.bumpT / 1.2) : 0)) * k;
-  radial = clamp(radial, 0, 0.02);
+  radial = radial < 0.0016 ? 0 : clamp(radial, 0, 0.02);
 
   if (GFX.reflectEvery && renderFrameNo % GFX.reflectEvery === 0)
     renderReflection();
@@ -7871,20 +8311,23 @@ function renderFrame(now) {
   renderer.render(scene, camera);
 
   if (GFX.bloom > 0) {
+    /* passo em texels escalado pelo divisor: mesmo raio na tela
+       mesmo com o buffer de bloom menor */
+    var bd = GFX.bloomDiv || 3, stepA = 2.7 / bd, stepB = 5.2 / bd;
     post.brightMat.uniforms.tSrc.value = post.rtScene.texture;
     quadPass(post.brightMat, post.rtA);
     post.blurMat.uniforms.tSrc.value = post.rtA.texture;
-    post.blurMat.uniforms.uDir.value.set(1.35 / post.rtA.width, 0);
+    post.blurMat.uniforms.uDir.value.set(stepA / post.rtA.width, 0);
     quadPass(post.blurMat, post.rtB);
     post.blurMat.uniforms.tSrc.value = post.rtB.texture;
-    post.blurMat.uniforms.uDir.value.set(0, 1.35 / post.rtA.height);
+    post.blurMat.uniforms.uDir.value.set(0, stepA / post.rtA.height);
     quadPass(post.blurMat, post.rtA);
     if (GFX.bloom > 1) {
       post.blurMat.uniforms.tSrc.value = post.rtA.texture;
-      post.blurMat.uniforms.uDir.value.set(2.6 / post.rtA.width, 0);
+      post.blurMat.uniforms.uDir.value.set(stepB / post.rtA.width, 0);
       quadPass(post.blurMat, post.rtD);
       post.blurMat.uniforms.tSrc.value = post.rtD.texture;
-      post.blurMat.uniforms.uDir.value.set(0, 2.6 / post.rtC.height);
+      post.blurMat.uniforms.uDir.value.set(0, stepB / post.rtC.height);
       quadPass(post.blurMat, post.rtC);
     }
   }
@@ -7905,6 +8348,8 @@ function renderFrame(now) {
 /* ---------- Loop ---------- */
 var lastTime = performance.now();
 var prAcc = 0, prFrames = 0, prTimer = 0, frameNo = 0, goodWindows = 0;
+var jankFrames = 0, upgradeBlockedUntil = 0;
+var adaptGraceUntil = performance.now() + 3500; /* compilação/abertura não derruba qualidade */
 var lastRender = 0;
 function loop(now) {
   requestAnimationFrame(loop);
@@ -7914,42 +8359,100 @@ function loop(now) {
   update(dt, now / 1000);
   positionBubble();
   if (SOFTWARE_GL && now - lastRender < 150) return;
-  lastRender = now;
-  if ((frameNo++ % 3) === 0 && state !== "paused") renderer.shadowMap.needsUpdate = true;
-  renderFrame(now);
-  /* qualidade adaptativa (Auto): primeiro resolução, depois o nível
-     de efeitos; sobe de novo só com folga sustentada */
-  prAcc += Math.min(dtRaw, 0.1); prFrames++; prTimer += Math.min(dtRaw, 0.1);
-  if (prTimer > 2.5 && prFrames > 20 && state !== "paused") {
-    var avg = prAcc / prFrames;
-    var minPR = SOFTWARE_GL ? 0.55 : Math.max(0.85, MAX_PR - 0.3);
-    if (GFX.mode === "auto") {
-      if (avg > 1 / 40) {
+  /* pausado: 1 frame desenhado e congela — GPU descansa, nada pisca */
+  var needRender = !(state === "paused" && pausedFrameDrawn &&
+    !freezeShown && !pendingResize && !pendingQuality && pendingPR === null);
+  if (needRender) {
+    lastRender = now;
+    if ((frameNo++ % (GFX.shadowEvery || 4)) === 0 && state !== "paused")
+      renderer.shadowMap.needsUpdate = true;
+    renderFrame(now);
+    frameDrawn = true;
+    if (state === "paused") pausedFrameDrawn = true;
+    if (freezeShown) hideFreezeFrame(); /* frame novo pronto: tira a foto */
+  }
+  /* troca de resolução/qualidade só aqui, atrás da foto do frame */
+  processPendingGraphics();
+
+  /* Qualidade adaptativa esperta:
+     - janela curta (0,85s): reage antes de virar engasgo contínuo
+     - olha média E proporção de frames ruins (>28ms), não só a média
+     - desce proporcional ao atraso; sobe devagar, só com folga
+       sustentada (3 janelas boas) e trava subida por 7s após descer
+       (histerese: sem ficar oscilando e realocando buffer) */
+  if (SOFTWARE_GL || state === "paused" || dtRaw > 0.25) return;
+  var capped = Math.min(dtRaw, 0.05);
+  prAcc += capped; prFrames++; prTimer += capped;
+  if (dtRaw > 0.028) jankFrames++;
+  if (prTimer < 0.85 || prFrames < 14) return;
+  var avg = prAcc / prFrames;
+  var jankRatio = jankFrames / prFrames;
+  prAcc = 0; prFrames = 0; prTimer = 0; jankFrames = 0;
+  if (now < adaptGraceUntil) return;
+  var minPR = Math.max(0.9, MAX_PR - 0.25);
+  var struggling = avg > 0.02 || jankRatio > 0.22;
+  var comfy = avg < 0.0158 && jankRatio < 0.05;
+  if (GFX.mode === "auto") {
+    if (struggling) {
+      goodWindows = 0;
+      upgradeBlockedUntil = now + 7000;
+      if (avg > 0.038 && GFX.level > 1) {
+        applyQuality(GFX.level - 1, true); /* travando feio: corta efeito já */
+      } else if (curPR > minPR + 0.01) {
+        var target = curPR * Math.sqrt(0.0167 / Math.max(avg, 0.0167));
+        pendingPR = Math.max(minPR, Math.min(curPR - 0.06, Math.max(target, curPR - 0.14)));
+        pendingResize = true;
+      } else if (GFX.level > 0) applyQuality(GFX.level - 1, true);
+      processPendingGraphics();
+    } else if (comfy && now > upgradeBlockedUntil) {
+      if (++goodWindows >= 3) {
         goodWindows = 0;
-        if (curPR > minPR + 0.01) {
-          curPR = Math.max(minPR, curPR - 0.14);
-          renderer.setPixelRatio(curPR); resize();
-        } else if (GFX.level > 0) applyQuality(GFX.level - 1, true);
-      } else if (avg < 1 / 57) {
+        upgradeBlockedUntil = now + 2500;
         if (curPR < MAX_PR - 0.01) {
-          curPR = Math.min(MAX_PR, curPR + 0.1);
-          renderer.setPixelRatio(curPR); resize();
-        } else if (GFX.level < (SOFTWARE_GL ? 0 : 3) && ++goodWindows >= 2) {
-          goodWindows = 0;
+          pendingPR = Math.min(MAX_PR, curPR + 0.05);
+          pendingResize = true;
+          processPendingGraphics();
+        } else if (GFX.level < 3) {
           applyQuality(GFX.level + 1, false);
+          processPendingGraphics();
         }
-      } else goodWindows = 0;
-    } else if (avg > 1 / 30 && curPR > minPR + 0.01) {
-      /* manual: mantém os efeitos, só alivia a resolução se travar */
-      curPR = Math.max(minPR, curPR - 0.14);
-      renderer.setPixelRatio(curPR); resize();
-    }
-    prAcc = 0; prFrames = 0; prTimer = 0;
+      }
+    } else goodWindows = 0;
+  } else {
+    /* manual: mantém os efeitos escolhidos; só alivia a resolução se
+       travar, e devolve devagar quando sobrar folga */
+    if (avg > 0.03 && curPR > minPR + 0.01) {
+      goodWindows = 0;
+      upgradeBlockedUntil = now + 7000;
+      pendingPR = Math.max(minPR, curPR - 0.12);
+      pendingResize = true;
+      processPendingGraphics();
+    } else if (comfy && curPR < MAX_PR - 0.01 && now > upgradeBlockedUntil &&
+        ++goodWindows >= 4) {
+      goodWindows = 0;
+      upgradeBlockedUntil = now + 2500;
+      pendingPR = Math.min(MAX_PR, curPR + 0.05);
+      pendingResize = true;
+      processPendingGraphics();
+    } else if (!comfy) goodWindows = 0;
   }
 }
 setTimeout(function () {
   initScene();
   resetCrowd();
+  /* pré-compila todos os shaders (inclusive quem ainda tá escondido:
+     ambulante, Klebinho, Odorico) pra nenhum compilar no meio da
+     partida e dar tranco/piscada */
+  try {
+    if (renderer.compileAsync) {
+      var p = renderer.compileAsync(scene, camera);
+      if (p && p.catch) p.catch(function () {});
+    } else renderer.compile(scene, camera);
+    if (post.ready) [post.brightMat, post.blurMat, post.compMat].forEach(function (m) {
+      post.quadMesh.material = m;
+      renderer.compile(post.quadScene, post.quadCam);
+    });
+  } catch (e) {}
   requestAnimationFrame(loop);
 }, 0);
 </script>
